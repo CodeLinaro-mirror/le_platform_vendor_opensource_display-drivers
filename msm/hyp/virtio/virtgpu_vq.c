@@ -31,7 +31,7 @@
 #define VIRTGPU_VQ_RSP_DBG(fmt, ...)	pr_debug(fmt, ##__VA_ARGS__)
 
 #define HAB_NO_TIMEOUT_VAL		-1
-#define MAX_SEND_RECV_PACKET_RETRY	10
+#define MAX_SEND_RECV_PACKET_RETRY	20
 
 //#define UNIT_TEST
 
