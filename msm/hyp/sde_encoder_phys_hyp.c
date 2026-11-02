@@ -76,6 +76,7 @@ static void sde_encoder_phys_hyp_vblank_irq(void *arg, int irq_idx)
 	struct sde_cesta_client *cesta_client =  NULL;
 	unsigned long lock_flags;
 	u32 flush_complete_register = ~0;
+	u32 flush_mask;
 	u32 reset_status = 0;
 	int new_cnt = -1, old_cnt = -1;
 	u32 event = 0;
@@ -105,7 +106,11 @@ static void sde_encoder_phys_hyp_vblank_irq(void *arg, int irq_idx)
 	if (hw_ctl->ops.get_flush_complete_register)
 		flush_complete_register = hw_ctl->ops.get_flush_complete_register(hw_ctl);
 
-	if (flush_complete_register & hw_ctl->flush.pending_flush_mask
+	flush_mask = hw_ctl->flush.pending_flush_mask;
+	if (phys_enc->enable_state == SDE_ENC_DISABLING)
+		flush_mask |= READ_ONCE(phys_enc->pending_disable_flush_mask);
+
+	if (flush_complete_register & flush_mask
 		& ~SDE_CTL_FLUSH_CTL_LM_MASK)
 		goto not_flushed;
 
@@ -118,6 +123,9 @@ static void sde_encoder_phys_hyp_vblank_irq(void *arg, int irq_idx)
 		hw_ctl->flush.previous_flush_mask = 0;
 		goto not_flushed;
 	}
+
+	if (phys_enc->enable_state == SDE_ENC_DISABLING)
+		WRITE_ONCE(phys_enc->pending_disable_flush_mask, 0);
 
 	new_cnt = atomic_add_unless(&phys_enc->pending_kickoff_cnt, -1, 0);
 	pend_ret_fence_cnt = atomic_read(&phys_enc->pending_retire_fence_cnt);
@@ -154,7 +162,7 @@ not_flushed:
 	SDE_EVT32_IRQ(DRMID(phys_enc->parent), phys_enc->hw_intf->idx - INTF_0,
 			old_cnt, atomic_read(&phys_enc->pending_kickoff_cnt),
 			reset_status ? SDE_EVTLOG_ERROR : 0,
-			flush_complete_register, event,
+			flush_complete_register, flush_mask, event,
 			atomic_read(&phys_enc->pending_retire_fence_cnt),
 			intf_status.frame_count, intf_status.line_count,
 			fence_ready, DPUID(phys_enc->sde_kms));
@@ -508,6 +516,9 @@ static int _sde_encoder_phys_hyp_wait_for_vblank(
 				SDE_EVTLOG_FUNC_CASE1);
 	}
 
+	if (phys_enc->enable_state == SDE_ENC_DISABLING)
+		WRITE_ONCE(phys_enc->pending_disable_flush_mask, 0);
+
 	if (notify && timeout && atomic_add_unless(&phys_enc->pending_retire_fence_cnt, -1, 0)
 			&& phys_enc->parent_ops.handle_frame_done) {
 		phys_enc->parent_ops.handle_frame_done(phys_enc->parent, phys_enc, event);
@@ -657,7 +668,12 @@ exit:
 	SDE_EVT32(DRMID(phys_enc->parent),
 		atomic_read(&phys_enc->pending_retire_fence_cnt), phys_enc->split_role);
 	phys_enc->vfp_cached = 0;
-	phys_enc->enable_state = SDE_ENC_DISABLED;
+	/* Keep an inactive HYP CRTC valid until commit-done handling finishes. */
+	if (phys_enc->parent->crtc && phys_enc->parent->crtc->state &&
+			!phys_enc->parent->crtc->state->active)
+		phys_enc->enable_state = SDE_ENC_DISABLING;
+	else
+		phys_enc->enable_state = SDE_ENC_DISABLED;
 }
 
 static void sde_encoder_phys_hyp_handle_post_kickoff(
@@ -917,6 +933,7 @@ struct sde_encoder_phys *sde_encoder_phys_hyp_init(
 
 	atomic_set(&phys_enc->vblank_refcount, 0);
 	atomic_set(&phys_enc->pending_kickoff_cnt, 0);
+	phys_enc->pending_disable_flush_mask = 0;
 	atomic_set(&phys_enc->pending_retire_fence_cnt, 0);
 	init_waitqueue_head(&phys_enc->pending_kickoff_wq);
 

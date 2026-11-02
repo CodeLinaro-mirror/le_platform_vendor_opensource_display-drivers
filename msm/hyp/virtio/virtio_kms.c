@@ -879,7 +879,8 @@ static int virtio_connector_set_colorspace(struct drm_connector *connector,
 				0,
 				dest_rect,
 				virtio_colorspace,
-				false);
+				false,
+				NULL);
 		if (rc)
 			VIRTIO_KMS_ERR("scanout set color space failed\n");
 	}
@@ -1085,7 +1086,8 @@ static void virtio_kms_bridge_mode_set(struct drm_bridge *drm_bridge,
 			0,
 			dest_rect,
 			VIRTIO_PANEL_COLOR_SPACE_SRGB,
-			false);
+			false,
+			NULL);
 	if (rc) {
 		VIRTIO_KMS_ERR("scanout set properties for mode failed %d\n",
 				mode_index);
@@ -1157,7 +1159,8 @@ static void virtio_kms_bridge_enable(struct drm_bridge *drm_bridge)
 			0,
 			dest_rect,
 			VIRTIO_PANEL_COLOR_SPACE_SRGB,
-			false);
+			false,
+			NULL);
 	if (rc)
 		VIRTIO_KMS_ERR("scanout power on failed\n");
 
@@ -1263,6 +1266,7 @@ static void virtio_kms_bridge_post_disable(struct drm_bridge *drm_bridge)
 	struct virtio_connector_info_priv *priv;
 	struct virtio_gpu_rect dest_rect;
 	uint32_t scanout;
+	uint32_t power_off_result = VIRTIO_GPU_POWER_OFF_UNKNOWN_OR_LEGACY;
 	int rc = 0;
 	struct virtio_kms *kms;
 
@@ -1293,9 +1297,14 @@ static void virtio_kms_bridge_post_disable(struct drm_bridge *drm_bridge)
 			0,
 			dest_rect,
 			VIRTIO_PANEL_COLOR_SPACE_SRGB,
-			false);
+			false,
+			&power_off_result);
 	if (rc)
 		VIRTIO_KMS_ERR("scanout power off failed\n");
+	sde_encoder_set_hyp_power_off_result(drm_bridge->encoder,
+			power_off_result);
+	VIRTIO_KMS_INFO("Power off scanout %u result %u\n", scanout,
+			power_off_result);
 
 	rc = virtio_gpu_cmd_scanout_flush(kms, scanout, true,
 			VIRTIO_SCANOUT_POWER_DOWN_TIMEOUT_MS);

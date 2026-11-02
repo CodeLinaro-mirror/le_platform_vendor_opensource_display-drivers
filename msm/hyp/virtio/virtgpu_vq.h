@@ -39,7 +39,8 @@ int virtio_gpu_cmd_set_scanout_properties(struct virtio_kms *kms,
 		uint32_t rotation,
 		struct virtio_gpu_rect dest_rect,
 		uint32_t color_space,
-		bool avr_trigger);
+		bool avr_trigger,
+		uint32_t *power_off_result);
 
 int virtio_gpu_cmd_set_scanout(struct virtio_kms *kms,
 		uint32_t scanout,

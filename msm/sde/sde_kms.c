@@ -49,6 +49,7 @@
 #include "sde_hw_vbif.h"
 #include "sde_vbif.h"
 #include "sde_encoder.h"
+#include "sde_encoder_phys.h"
 #include "sde_plane.h"
 #include "sde_crtc.h"
 #include "sde_color_processing.h"
@@ -1713,6 +1714,75 @@ static void sde_kms_complete_commit(struct msm_kms *kms,
 	SDE_ATRACE_END("sde_kms_complete_commit");
 }
 
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+static void sde_kms_hyp_clear_encoder_disable_wait(
+		struct drm_encoder *encoder)
+{
+	struct sde_encoder_virt *sde_enc;
+	int i;
+
+	if (!encoder)
+		return;
+
+	sde_enc = to_sde_encoder_virt(encoder);
+	for (i = 0; i < sde_enc->num_phys_encs; i++) {
+		struct sde_encoder_phys *phys = sde_enc->phys_encs[i];
+
+		if (!phys)
+			continue;
+
+		WRITE_ONCE(phys->pending_disable_flush_mask, 0);
+		atomic_set(&phys->pending_kickoff_cnt, 0);
+		wake_up_all(&phys->pending_kickoff_wq);
+	}
+}
+
+static bool sde_kms_hyp_encoder_matches_crtc(struct drm_encoder *encoder,
+		struct drm_crtc *crtc)
+{
+	struct sde_encoder_virt *sde_enc;
+
+	if (!encoder || !crtc)
+		return false;
+
+	sde_enc = to_sde_encoder_virt(encoder);
+	return encoder->crtc == crtc || sde_enc->crtc == crtc;
+}
+
+static void sde_kms_hyp_finish_encoder_disable(struct drm_encoder *encoder)
+{
+	struct sde_encoder_virt *sde_enc;
+	int i;
+
+	if (!encoder)
+		return;
+
+	sde_enc = to_sde_encoder_virt(encoder);
+	sde_kms_hyp_clear_encoder_disable_wait(encoder);
+	for (i = 0; i < sde_enc->num_phys_encs; i++) {
+		if (sde_enc->phys_encs[i])
+			sde_enc->phys_encs[i]->enable_state = SDE_ENC_DISABLED;
+	}
+
+	if (!sde_encoder_in_clone_mode(encoder))
+		sde_encoder_virt_reset(encoder);
+
+	sde_encoder_set_hyp_power_off_result(encoder,
+			SDE_HYP_POWER_OFF_UNKNOWN_OR_LEGACY);
+}
+
+static void sde_kms_hyp_finish_crtc_encoder_disables(
+		struct drm_device *dev, struct drm_crtc *crtc)
+{
+	struct drm_encoder *encoder;
+
+	list_for_each_entry(encoder, &dev->mode_config.encoder_list, head) {
+		if (sde_kms_hyp_encoder_matches_crtc(encoder, crtc))
+			sde_kms_hyp_finish_encoder_disable(encoder);
+	}
+}
+#endif
+
 static void sde_kms_wait_for_commit_done(struct msm_kms *kms,
 		struct drm_crtc *crtc)
 {
@@ -1721,6 +1791,13 @@ static void sde_kms_wait_for_commit_done(struct msm_kms *kms,
 	struct drm_device *dev;
 	int ret;
 	bool cwb_disabling;
+	bool crtc_encoder;
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+	bool hyp_disable_vsync_ref;
+	bool hyp_disable;
+	bool hyp_skip_vsync;
+	u32 hyp_power_off_result;
+#endif
 
 	if (!kms || !crtc || !crtc->state) {
 		SDE_ERROR("invalid params\n");
@@ -1731,24 +1808,50 @@ static void sde_kms_wait_for_commit_done(struct msm_kms *kms,
 	sde_kms = to_sde_kms(kms);
 
 	if (!crtc->state->enable) {
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+		if (crtc->state->active) {
+			SDE_ERROR("[crtc:%d] active without enable\n", crtc->base.id);
+			return;
+		}
+		/* Continue for a complete HYP disable and use power-off result. */
+#else
 		SDE_DEBUG("[crtc:%d] not enable\n", crtc->base.id);
 		return;
+#endif
 	}
 
 	if (!crtc->state->active) {
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+		/* The HYP physical encoder is reset after this wait completes. */
+#else
 		SDE_DEBUG("[crtc:%d] not active\n", crtc->base.id);
 		return;
+#endif
 	}
 
 	if (!sde_kms_power_resource_is_enabled(crtc->dev)) {
 		SDE_ERROR("power resource is not enabled\n");
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+		if (!crtc->state->active)
+			sde_kms_hyp_finish_crtc_encoder_disables(dev, crtc);
+#endif
 		return;
 	}
 
 	SDE_ATRACE_BEGIN("sde_kms_wait_for_commit_done");
 	list_for_each_entry(encoder, &dev->mode_config.encoder_list, head) {
 		cwb_disabling = false;
-		if (encoder->crtc != crtc) {
+		crtc_encoder = encoder->crtc == crtc;
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+		hyp_disable_vsync_ref = false;
+		hyp_disable = false;
+		hyp_skip_vsync = false;
+		hyp_power_off_result = SDE_HYP_POWER_OFF_UNKNOWN_OR_LEGACY;
+		if (!crtc_encoder && !crtc->state->active)
+			crtc_encoder =
+				sde_kms_hyp_encoder_matches_crtc(encoder, crtc);
+#endif
+		if (!crtc_encoder) {
 			cwb_disabling = sde_encoder_is_cwb_disabling(encoder, crtc);
 			if (cwb_disabling)
 				cwb_enc = encoder;
@@ -1762,8 +1865,40 @@ static void sde_kms_wait_for_commit_done(struct msm_kms *kms,
 		 * mode panels. This may be a no-op for command mode panels.
 		 */
 		SDE_EVT32_VERBOSE(DRMID(crtc));
-		ret = sde_encoder_wait_for_event(encoder, cwb_disabling ?
-						MSM_ENC_TX_COMPLETE : MSM_ENC_COMMIT_DONE);
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+		/*
+		 * sde_crtc_disable() has released the normal DRM vblank reference.
+		 * Hold a private reference for the HYP logical-disable VSync wait.
+		 */
+		hyp_disable = !crtc->state->active && crtc_encoder;
+		if (hyp_disable) {
+			hyp_power_off_result =
+				sde_encoder_get_hyp_power_off_result(encoder);
+			hyp_skip_vsync = hyp_power_off_result ==
+				SDE_HYP_POWER_OFF_PHYSICAL_QUIESCED;
+			DRM_INFO("HYP disable commit crtc=%u enc=%u power_result=%u action=%s\n",
+					crtc->base.id, encoder->base.id,
+					hyp_power_off_result,
+					hyp_skip_vsync ? "skip" : "wait");
+		}
+
+		if (hyp_disable && !hyp_skip_vsync) {
+			sde_encoder_irq_control(encoder, true);
+			hyp_disable_vsync_ref = true;
+		}
+#endif
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+		if (hyp_disable && hyp_skip_vsync) {
+			sde_kms_hyp_clear_encoder_disable_wait(encoder);
+			ret = 0;
+		} else
+#endif
+			ret = sde_encoder_wait_for_event(encoder, cwb_disabling ?
+							MSM_ENC_TX_COMPLETE : MSM_ENC_COMMIT_DONE);
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+		if (hyp_disable_vsync_ref)
+			sde_encoder_irq_control(encoder, false);
+#endif
 		if (ret && ret != -EWOULDBLOCK) {
 			SDE_ERROR("crtc:%d, enc:%d, cwb_d:%d, wait for commit done failed ret:%d\n",
 					DRMID(crtc), DRMID(encoder), cwb_disabling, ret);
@@ -1778,6 +1913,11 @@ static void sde_kms_wait_for_commit_done(struct msm_kms *kms,
 
 		sde_crtc_complete_flip(crtc, NULL);
 	}
+
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+	if (!crtc->state->active)
+		sde_kms_hyp_finish_crtc_encoder_disables(dev, crtc);
+#endif
 
 	if (cwb_enc)
 		sde_encoder_virt_reset(cwb_enc);

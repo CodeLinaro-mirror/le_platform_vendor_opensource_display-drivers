@@ -4167,6 +4167,31 @@ void sde_encoder_virt_reset(struct drm_encoder *drm_enc)
 	sde_rm_release(&sde_kms->rm, drm_enc, false);
 }
 
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+void sde_encoder_set_hyp_power_off_result(struct drm_encoder *drm_enc,
+		u32 result)
+{
+	struct sde_encoder_virt *sde_enc;
+
+	if (!drm_enc)
+		return;
+
+	sde_enc = to_sde_encoder_virt(drm_enc);
+	WRITE_ONCE(sde_enc->hyp_power_off_result, result);
+}
+
+u32 sde_encoder_get_hyp_power_off_result(struct drm_encoder *drm_enc)
+{
+	struct sde_encoder_virt *sde_enc;
+
+	if (!drm_enc)
+		return SDE_HYP_POWER_OFF_UNKNOWN_OR_LEGACY;
+
+	sde_enc = to_sde_encoder_virt(drm_enc);
+	return READ_ONCE(sde_enc->hyp_power_off_result);
+}
+#endif
+
 static void _sde_encoder_helper_virt_disable(struct drm_encoder *drm_enc)
 {
 	int i;
@@ -4309,6 +4334,16 @@ static void sde_encoder_virt_disable(struct drm_encoder *drm_enc)
 	/* reset the multi-te state if enabled, so it can be reconfigured in the commit-path */
 	_sde_encoder_update_multi_te_state(drm_enc, true);
 
+	/*
+	 * A HYP logical CRTC can be disabled while the shared physical output
+	 * continues scanning. Defer reset until the commit-done wait completes,
+	 * so the physical encoder retains its wait context.
+	 */
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+	if (!drm_crtc->state->active)
+		return;
+#endif
+
 	if (!sde_encoder_in_clone_mode(drm_enc))
 		sde_encoder_virt_reset(drm_enc);
 }
@@ -4412,6 +4447,11 @@ void sde_encoder_helper_phys_disable(struct sde_encoder_phys *phys_enc,
 	sde_crtc_disable_cp_features(sde_enc->base.crtc);
 	if (ctl->ops.get_pending_flush)
 		ctl->ops.get_pending_flush(ctl, &cfg);
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+	/* Preserve this transaction after clear_pending_flush() resets cfg. */
+	WRITE_ONCE(phys_enc->pending_disable_flush_mask,
+			cfg.pending_flush_mask);
+#endif
 	SDE_EVT32(DRMID(phys_enc->parent), cfg.pending_flush_mask);
 	if (ctl->ops.trigger_flush)
 		ctl->ops.trigger_flush(ctl);

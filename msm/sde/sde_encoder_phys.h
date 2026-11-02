@@ -385,6 +385,8 @@ struct sde_encoder_vrr_cfg {
  *				vs. the number of done/vblank irqs. Should hover
  *				between 0-2 Incremented when a new kickoff is
  *				scheduled. Decremented in irq handler
+ * @pending_disable_flush_mask: CTL flush bits saved for a HYP disable
+ *				transaction after the normal pending mask is cleared
  * @pending_retire_fence_cnt:   Atomic counter tracking the pending retire
  *                              fences that have to be signalled.
  * @pending_ctl_start_cnt:      Atomic counter tracking the pending ctl-start-irq,
@@ -459,6 +461,7 @@ struct sde_encoder_phys {
 	ktime_t last_vsync_timestamp;
 	atomic_t underrun_cnt;
 	atomic_t pending_kickoff_cnt;
+	u32 pending_disable_flush_mask;
 	atomic_t pending_retire_fence_cnt;
 	atomic_t pending_ctl_start_cnt;
 	wait_queue_head_t pending_kickoff_wq;

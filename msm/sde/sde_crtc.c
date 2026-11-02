@@ -6208,6 +6208,30 @@ static void sde_crtc_disable(struct drm_crtc *crtc)
 		}
 	}
 
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+	/*
+	 * The blocking VQ flush above only guarantees that the CTL flush write
+	 * reached hardware. Arm a normal commit-done ticket after that point so
+	 * the VBlank IRQ can retire it only after the saved disable flush bits
+	 * have been consumed.
+	 */
+	if (!crtc->state->active) {
+		drm_for_each_encoder_mask(encoder, crtc->dev,
+				sde_crtc->cached_encoder_mask) {
+			u32 power_off_result =
+				sde_encoder_get_hyp_power_off_result(encoder);
+
+			if (power_off_result ==
+					SDE_HYP_POWER_OFF_PHYSICAL_QUIESCED)
+				continue;
+
+			sde_encoder_post_kickoff(encoder, false);
+			SDE_EVT32(DRMID(crtc), DRMID(encoder),
+					power_off_result, SDE_EVTLOG_FUNC_CASE1);
+		}
+	}
+#endif
+
 	/* avoid vblank on/off for virtual display */
 	intf_mode = sde_crtc_get_intf_mode(crtc, crtc->state);
 	if ((intf_mode != INTF_MODE_WB_BLOCK) && (intf_mode != INTF_MODE_WB_LINE)) {
