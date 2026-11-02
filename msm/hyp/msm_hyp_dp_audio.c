@@ -304,7 +304,7 @@ static int msm_hyp_dp_audio_register_ext_disp(struct msm_hyp_dp_audio_private *a
 #if IS_ENABLED(CONFIG_MSM_EXT_DISPLAY)
 	rc = msm_ext_disp_register_intf(audio->ext_pdev, ext);
 	if (rc)
-		DP_ERR("failed to register disp\n");
+		DP_ERR("failed to register disp, err=%d\n", rc);
 #endif
 end:
 	if (pd)
@@ -365,6 +365,7 @@ static int msm_hyp_dp_audio_notify(struct msm_hyp_dp_audio_private *audio, u32 s
 
 	if (!ext->intf_ops.audio_notify) {
 		DP_ERR("audio notify not defined\n");
+		rc = -ENODEV;
 		goto end;
 	}
 
@@ -433,6 +434,7 @@ static int msm_hyp_dp_audio_config(struct msm_hyp_dp_audio_private *audio, u32 s
 
 	if (!ext || !ext->intf_ops.audio_config) {
 		DP_ERR("audio_config not defined\n");
+		rc = -ENODEV;
 		goto end;
 	}
 
@@ -451,7 +453,6 @@ static int msm_hyp_dp_audio_on(struct msm_hyp_dp_audio *dp_audio)
 {
 	int rc = 0;
 	struct msm_hyp_dp_audio_private *audio;
-	struct msm_ext_disp_init_data *ext;
 
 	if (!dp_audio) {
 		DP_ERR("invalid input\n");
@@ -460,9 +461,9 @@ static int msm_hyp_dp_audio_on(struct msm_hyp_dp_audio *dp_audio)
 
 	audio = container_of(dp_audio, struct msm_hyp_dp_audio_private, dp_audio);
 
-	msm_hyp_dp_audio_register_ext_disp(audio);
-
-	ext = &audio->ext_audio_data;
+	rc = msm_hyp_dp_audio_register_ext_disp(audio);
+	if (rc)
+		goto end;
 
 	atomic_set(&audio->session_on, 1);
 
