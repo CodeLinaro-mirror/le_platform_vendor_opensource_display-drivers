@@ -1195,7 +1195,7 @@ static void virtio_kms_bridge_enable(struct drm_bridge *drm_bridge)
 
 		rc = output->dp_audio->on(output->dp_audio);
 		if (rc) {
-			VIRTIO_KMS_ERR("dp_audio on for scanout %u failed (err %u)\n",
+			VIRTIO_KMS_ERR("dp_audio on for scanout %u failed (err %d)\n",
 				scanout, rc);
 		} else {
 			VIRTIO_KMS_INFO("dp_audio on for scanout %u succeeded\n",
