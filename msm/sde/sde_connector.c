@@ -146,14 +146,56 @@ static void sde_dimming_bl_notify(struct sde_connector *conn, struct dsi_backlig
 }
 
 #if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+static void sde_hyp_dimming_bl_notify(struct sde_connector *conn,
+					struct backlight_device *bd)
+{
+	struct drm_event event = {};
+	struct drm_msm_backlight_info bl_info = {};
+
+	if (!conn || !bd || !conn->dimming_bl_notify_enabled)
+		return;
+
+	bl_info.brightness_max = bd->props.max_brightness;
+	bl_info.brightness = bd->props.brightness;
+	bl_info.bl_level_max = bd->props.max_brightness;
+	bl_info.bl_level = bd->props.brightness;
+	/* DP has no DSI dimming scale; use valid neutral defaults. */
+	bl_info.bl_scale = 0;
+	bl_info.bl_scale_sv = 0;
+	bl_info.bl_scale_max = 1;
+	bl_info.bl_scale_sv_max = 1;
+	bl_info.status = 0;
+	bl_info.min_bl = 0;
+
+	event.type = DRM_EVENT_DIMMING_BL;
+	event.length = sizeof(bl_info);
+	SDE_DEBUG("hyp dimming BL event brightness %u/%u\n",
+			bl_info.brightness, bl_info.brightness_max);
+	msm_mode_object_event_notify(&conn->base.base, conn->base.dev,
+			&event, (u8 *)&bl_info);
+}
+
 static int sde_hyp_backlight_device_update_status(struct backlight_device *bd)
 {
+	struct sde_connector *conn;
+
+	if (!bd)
+		return -EINVAL;
+
+	conn = bl_get_data(bd);
+	if (!conn)
+		return -EINVAL;
+
+	sde_hyp_dimming_bl_notify(conn, bd);
 	return 0;
 }
 
 static int sde_hyp_backlight_device_get_brightness(struct backlight_device *bd)
 {
-	return 0;
+	if (!bd)
+		return -EINVAL;
+
+	return bd->props.brightness;
 }
 
 static const struct backlight_ops sde_hyp_backlight_device_ops = {
@@ -3717,6 +3759,7 @@ static int sde_connector_populate_mode_info(struct drm_connector *conn,
 		}
 
 		sde_kms_info_add_keystr(info, "mode_name", mode->name);
+		sde_kms_info_add_keyint(info, "lm_mask", c_conn->lm_mask);
 
 		sde_kms_info_add_keyint(info, "bit_clk_rate",
 					mode_info.clk_rate);
@@ -4354,6 +4397,9 @@ struct drm_connector *sde_connector_init(struct drm_device *dev,
 			sde_connector_handle_disp_recovery,
 			c_conn);
 
+	_sde_connector_lm_preference(c_conn, sde_kms,
+			display_info.display_type);
+
 	rc = _sde_connector_install_properties(dev, sde_kms, c_conn,
 		connector_type, display, &display_info);
 	if (rc)
@@ -4373,10 +4419,6 @@ struct drm_connector *sde_connector_init(struct drm_device *dev,
 		SDE_ERROR("failed to create one or more properties\n");
 		goto error_destroy_property;
 	}
-
-	_sde_connector_lm_preference(c_conn, sde_kms,
-			display_info.display_type);
-
 
 	if (!c_conn->is_lb_conn) {
 		_sde_connector_init_hw_fence(c_conn, &display_info, sde_kms);

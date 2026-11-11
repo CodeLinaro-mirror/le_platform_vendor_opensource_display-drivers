@@ -477,12 +477,8 @@ int sde_encoder_helper_hw_fence_extended_wait(struct sde_encoder_phys *phys_enc,
 	wait_info->timeout_ms = EXTENDED_KICKOFF_TIMEOUT_MS;
 
 	while (ret == -ETIMEDOUT && timeout_iters--) {
-		ret = sde_encoder_helper_wait_for_irq(phys_enc, wait_type, wait_info);
-		if (ret == -ETIMEDOUT) {
-			/* if dma_fence is not signaled, keep waiting */
-			if (!sde_crtc_is_fence_signaled(phys_enc->parent->crtc))
-				continue;
-
+		/* if dma_fence is signaled, avoid extended wait */
+		if (sde_crtc_is_fence_signaled(phys_enc->parent->crtc)) {
 			/* timed-out waiting and no sw-override support for hw-fences */
 			if (!ctl || !ctl->ops.hw_fence_trigger_sw_override) {
 				SDE_ERROR("invalid argument(s)\n");
@@ -508,6 +504,7 @@ int sde_encoder_helper_hw_fence_extended_wait(struct sde_encoder_phys *phys_enc,
 			}
 			break;
 		}
+		ret = sde_encoder_helper_wait_for_irq(phys_enc, wait_type, wait_info);
 	}
 
 	/* reset the timeout value */

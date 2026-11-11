@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * Copyright (c) 2021-2024 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  * Copyright (c) 2016-2021, The Linux Foundation. All rights reserved.
  */
 
@@ -62,6 +62,8 @@ enum sde_hw_fence_clients {
 	SDE_HW_FENCE_CLIENT_CTL_3,
 	SDE_HW_FENCE_CLIENT_CTL_4,
 	SDE_HW_FENCE_CLIENT_CTL_5,
+	SDE_HW_FENCE_CLIENT_CTL_6,
+	SDE_HW_FENCE_CLIENT_CTL_7,
 	SDE_HW_FENCE_CLIENT_MAX,
 };
 
@@ -73,7 +75,7 @@ enum sde_hw_fence_clients {
  * the output signal must match with the signals that FenceCTL expects for each display client.
  * This 'hw_fence_data_dpu_client' must be used for HW that does not support dpu-signal.
  */
-struct sde_hw_fence_data hw_fence_data_no_dpu[SDE_HW_FENCE_CLIENT_MAX] = {
+struct sde_hw_fence_data hw_fence_data_no_dpu0[SDE_HW_FENCE_CLIENT_MAX] = {
 	{SDE_HW_FENCE_CLIENT_CTL_0, SYNX_CLIENT_HW_FENCE_DPU0_CTL0, NULL, {0}, NULL, NULL, 8, 14,
 		{2, 3}, 0, 8, 8, 0, 0},
 	{SDE_HW_FENCE_CLIENT_CTL_1, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 1, NULL, {0}, NULL, NULL, 8,
@@ -85,7 +87,30 @@ struct sde_hw_fence_data hw_fence_data_no_dpu[SDE_HW_FENCE_CLIENT_MAX] = {
 	{SDE_HW_FENCE_CLIENT_CTL_4, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 4, NULL, {0}, NULL, NULL, 8,
 		18, {10, 11}, 0, 8, 8, 0, 0},
 	{SDE_HW_FENCE_CLIENT_CTL_5, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 5, NULL, {0}, NULL, NULL, 8,
-		19, {12, 13}, 0, 8, 8, 0, 0}
+		19, {12, 13}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_6, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 6, NULL, {0}, NULL, NULL, 8,
+		20, {14, 15}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_7, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 7, NULL, {0}, NULL, NULL, 8,
+		21, {16, 17}, 0, 8, 8, 0, 0}
+};
+
+struct sde_hw_fence_data hw_fence_data_no_dpu1[SDE_HW_FENCE_CLIENT_MAX] = {
+	{SDE_HW_FENCE_CLIENT_CTL_0, SYNX_CLIENT_HW_FENCE_DPU1_CTL0, NULL, {0}, NULL, NULL, 8, 14,
+		{2, 3}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_1, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 1, NULL, {0}, NULL, NULL, 8,
+		15, {4, 5}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_2, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 2, NULL, {0}, NULL, NULL, 8,
+		16, {6, 7}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_3, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 3, NULL, {0}, NULL, NULL, 8,
+		17, {8, 9}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_4, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 4, NULL, {0}, NULL, NULL, 8,
+		18, {10, 11}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_5, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 5, NULL, {0}, NULL, NULL, 8,
+		19, {12, 13}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_6, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 6, NULL, {0}, NULL, NULL, 8,
+		20, {14, 15}, 0, 8, 8, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_7, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 7, NULL, {0}, NULL, NULL, 8,
+		21, {16, 17}, 0, 8, 8, 0, 0}
 };
 
 /**
@@ -95,7 +120,7 @@ struct sde_hw_fence_data hw_fence_data_no_dpu[SDE_HW_FENCE_CLIENT_MAX] = {
  * the output signal must match with the signals that FenceCTL expects for each display client.
  * This 'hw_fence_data_dpu_client' must be used for HW that supports dpu-signal
  */
-struct sde_hw_fence_data hw_fence_data_dpu_client[SDE_HW_FENCE_CLIENT_MAX] = {
+struct sde_hw_fence_data hw_fence_data_dpu0_client[SDE_HW_FENCE_CLIENT_MAX] = {
 	{SDE_HW_FENCE_CLIENT_CTL_0, SYNX_CLIENT_HW_FENCE_DPU0_CTL0, NULL, {0}, NULL, NULL, 8, 0,
 		{0, 6}, 0, 8, 25, 0, 0},
 	{SDE_HW_FENCE_CLIENT_CTL_1, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 1, NULL, {0}, NULL, NULL, 8, 1,
@@ -107,7 +132,30 @@ struct sde_hw_fence_data hw_fence_data_dpu_client[SDE_HW_FENCE_CLIENT_MAX] = {
 	{SDE_HW_FENCE_CLIENT_CTL_4, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 4, NULL, {0}, NULL, NULL, 8, 4,
 		{4, 10}, 0, 8, 25, 0, 0},
 	{SDE_HW_FENCE_CLIENT_CTL_5, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 5, NULL, {0}, NULL, NULL, 8, 5,
-		{5, 11}, 0, 8, 25, 0, 0}
+		{5, 11}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_6, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 6, NULL, {0}, NULL, NULL, 8, 6,
+		{12, 12}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_7, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 7, NULL, {0}, NULL, NULL, 8, 7,
+		{13, 13}, 0, 8, 25, 0, 0}
+};
+
+struct sde_hw_fence_data hw_fence_data_dpu1_client[SDE_HW_FENCE_CLIENT_MAX] = {
+	{SDE_HW_FENCE_CLIENT_CTL_0, SYNX_CLIENT_HW_FENCE_DPU1_CTL0, NULL, {0}, NULL, NULL, 8, 0,
+		{0, 6}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_1, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 1, NULL, {0}, NULL, NULL, 8, 1,
+		{1, 7}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_2, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 2, NULL, {0}, NULL, NULL, 8, 2,
+		{2, 8}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_3, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 3, NULL, {0}, NULL, NULL, 8, 3,
+		{3, 9}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_4, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 4, NULL, {0}, NULL, NULL, 8, 4,
+		{4, 10}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_5, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 5, NULL, {0}, NULL, NULL, 8, 5,
+		{5, 11}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_6, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 6, NULL, {0}, NULL, NULL, 8, 6,
+		{12, 12}, 0, 8, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_7, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 7, NULL, {0}, NULL, NULL, 8, 7,
+		{13, 13}, 0, 8, 25, 0, 0}
 };
 
 /**
@@ -118,7 +166,7 @@ struct sde_hw_fence_data hw_fence_data_dpu_client[SDE_HW_FENCE_CLIENT_MAX] = {
  * This 'hw_fence_data_dpu_client_with_soccp' must be used for HW that supports dpu-signal and
  * SOCCP.
  */
-struct sde_hw_fence_data hw_fence_data_dpu_client_with_soccp[SDE_HW_FENCE_CLIENT_MAX] = {
+struct sde_hw_fence_data hw_fence_data_dpu0_client_with_soccp[SDE_HW_FENCE_CLIENT_MAX] = {
 	{SDE_HW_FENCE_CLIENT_CTL_0, SYNX_CLIENT_HW_FENCE_DPU0_CTL0, NULL, {0}, NULL, NULL, 0, 0,
 		{0, 6}, 0, 46, 25, 0, 0},
 	{SDE_HW_FENCE_CLIENT_CTL_1, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 1, NULL, {0}, NULL, NULL, 0, 1,
@@ -130,7 +178,30 @@ struct sde_hw_fence_data hw_fence_data_dpu_client_with_soccp[SDE_HW_FENCE_CLIENT
 	{SDE_HW_FENCE_CLIENT_CTL_4, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 4, NULL, {0}, NULL, NULL, 0, 4,
 		{4, 10}, 0, 46, 25, 0, 0},
 	{SDE_HW_FENCE_CLIENT_CTL_5, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 5, NULL, {0}, NULL, NULL, 0, 5,
-		{5, 11}, 0, 46, 25, 0, 0}
+		{5, 11}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_6, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 6, NULL, {0}, NULL, NULL, 0, 6,
+		{12, 12}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_7, SYNX_CLIENT_HW_FENCE_DPU0_CTL0 + 7, NULL, {0}, NULL, NULL, 0, 7,
+		{13, 13}, 0, 46, 25, 0, 0}
+};
+
+struct sde_hw_fence_data hw_fence_data_dpu1_client_with_soccp[SDE_HW_FENCE_CLIENT_MAX] = {
+	{SDE_HW_FENCE_CLIENT_CTL_0, SYNX_CLIENT_HW_FENCE_DPU1_CTL0, NULL, {0}, NULL, NULL, 0, 0,
+		{0, 6}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_1, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 1, NULL, {0}, NULL, NULL, 0, 1,
+		{1, 7}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_2, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 2, NULL, {0}, NULL, NULL, 0, 2,
+		{2, 8}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_3, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 3, NULL, {0}, NULL, NULL, 0, 3,
+		{3, 9}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_4, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 4, NULL, {0}, NULL, NULL, 0, 4,
+		{4, 10}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_5, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 5, NULL, {0}, NULL, NULL, 0, 5,
+		{5, 11}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_6, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 6, NULL, {0}, NULL, NULL, 0, 6,
+		{12, 12}, 0, 46, 25, 0, 0},
+	{SDE_HW_FENCE_CLIENT_CTL_7, SYNX_CLIENT_HW_FENCE_DPU1_CTL0 + 7, NULL, {0}, NULL, NULL, 0, 7,
+		{13, 13}, 0, 46, 25, 0, 0}
 };
 
 void msm_hw_fence_error_cb(u32 handle, int error, void *cb_data)
@@ -170,11 +241,13 @@ int sde_hw_fence_init(struct sde_hw_ctl *hw_ctl, struct sde_kms *sde_kms, bool u
 	phys_addr_t queue_pa;
 	void *queue_va;
 	u32 qhdr0_offset, ctl_hfi_iova;
-	int ctl_id, ret;
+	int i, ctl_id, ret;
 	int iommu_flags;
 
-	if (!hw_ctl || !hw_ctl->ops.hw_fence_output_fence_dir_write_init)
+	if (!hw_ctl || !hw_ctl->ops.hw_fence_output_fence_dir_write_init) {
+		SDE_ERROR("Invalid hw_ctl or callback\n");
 		return -EINVAL;
+	}
 
 	ctl_id = hw_ctl->idx - CTL_0;
 	if (ctl_id >= SDE_HW_FENCE_CLIENT_MAX || ctl_id < 0) {
@@ -185,12 +258,29 @@ int sde_hw_fence_init(struct sde_hw_ctl *hw_ctl, struct sde_kms *sde_kms, bool u
 	hwfence_data = &hw_ctl->hwfence_data;
 
 	if (use_dpu_ipcc) {
-		if (use_soccp)
-			sde_hw_fence_data = hw_fence_data_dpu_client_with_soccp;
-		else
-			sde_hw_fence_data = hw_fence_data_dpu_client;
+		if (use_soccp) {
+			sde_hw_fence_data = (DPUID(sde_kms) == 1) ?
+				hw_fence_data_dpu1_client_with_soccp :
+				hw_fence_data_dpu0_client_with_soccp;
+		} else {
+			sde_hw_fence_data = (DPUID(sde_kms) == 1) ?
+				hw_fence_data_dpu1_client :
+				hw_fence_data_dpu0_client;
+		}
 	} else {
-		sde_hw_fence_data = hw_fence_data_no_dpu;
+		sde_hw_fence_data = (DPUID(sde_kms) == 1) ?
+			hw_fence_data_no_dpu1 :
+			hw_fence_data_no_dpu0;
+	}
+
+	/* some targets use physical instead of virtual client IDs; update reg map accordingly */
+	if (sde_kms->catalog->ipcc_client_out_phys_id) {
+		for (i = 0; i < SDE_HW_FENCE_CLIENT_MAX; i++) {
+			sde_hw_fence_data[i].ipcc_out_client =
+				sde_kms->catalog->ipcc_client_out_phys_id;
+			sde_hw_fence_data[i].ipcc_this_client =
+				sde_kms->catalog->ipcc_client_phys_id;
+		}
 	}
 
 	if (sde_hw_fence_data[ctl_id].client_id != ctl_id) {
@@ -240,6 +330,7 @@ int sde_hw_fence_init(struct sde_hw_ctl *hw_ctl, struct sde_kms *sde_kms, bool u
 	if (ret) {
 		SDE_ERROR("queue one2one memory smmu map failed, ret:%d ctl_id:%d, client:%d\n",
 			ret, ctl_id, hwfence_data->hw_fence_client_id);
+		sde_hw_fence_deinit(hw_ctl);
 		return ret;
 	}
 
@@ -259,7 +350,8 @@ int sde_hw_fence_init(struct sde_hw_ctl *hw_ctl, struct sde_kms *sde_kms, bool u
 
 	SDE_DEBUG("hwfence registered ctl:%d client:%d handle:0x%pK tx_wm:0x%x wr_idx:0x%x\n",
 		ctl_id, hwfence_data->hw_fence_client_id, hwfence_data->hw_fence_handle,
-		*hwfence_data->txq_tx_wm_va, *hwfence_data->txq_wr_ptr_pa);
+		hwfence_data->txq_tx_wm_va ? *hwfence_data->txq_tx_wm_va : 0,
+		hwfence_data->txq_wr_ptr_pa ? *hwfence_data->txq_wr_ptr_pa : 0);
 
 	return 0;
 }
@@ -283,6 +375,8 @@ void sde_hw_fence_deinit(struct sde_hw_ctl *hw_ctl)
 	synx_uninitialize(hwfence_data->hw_fence_handle);
 
 	hwfence_data->hw_fence_handle = NULL;
+	hwfence_data->txq_tx_wm_va = NULL;
+	hwfence_data->txq_wr_ptr_pa = NULL;
 }
 
 static int sde_fence_create_hw_fence(struct sde_hw_ctl *hw_ctl, struct sde_fence *sde_fence)
@@ -426,7 +520,8 @@ int sde_fence_register_hw_fences_wait(struct sde_hw_ctl *hw_ctl, struct dma_fenc
 						SDE_EVTLOG_H32(array->fences[0]->context),
 						SDE_EVTLOG_L32(array->fences[0]->context),
 						SDE_EVTLOG_H32(array->fences[0]->seqno),
-						SDE_EVTLOG_L32(array->fences[0]->seqno));
+						SDE_EVTLOG_L32(array->fences[0]->seqno),
+						dma_fence_is_signaled(array->fences[0]));
 				else
 					SDE_EVT32(ctl_id, num_fences, array->num_fences, i,
 						SDE_EVTLOG_ERROR);
@@ -439,7 +534,8 @@ int sde_fence_register_hw_fences_wait(struct sde_hw_ctl *hw_ctl, struct dma_fenc
 				SDE_EVT32(ctl_id, num_fences, i, SDE_EVTLOG_H32(fences[i]->context),
 					SDE_EVTLOG_L32(fences[i]->context),
 					SDE_EVTLOG_H32(fences[i]->seqno),
-					SDE_EVTLOG_L32(fences[i]->seqno));
+					SDE_EVTLOG_L32(fences[i]->seqno),
+					dma_fence_is_signaled(fences[i]));
 			}
 		}
 
@@ -454,7 +550,7 @@ int sde_fence_register_hw_fences_wait(struct sde_hw_ctl *hw_ctl, struct dma_fenc
 		}
 		SDE_EVT32(ctl_id, fence_list_index, SDE_EVTLOG_H32(data->dma_context),
 			SDE_EVTLOG_L32(data->dma_context), SDE_EVTLOG_H32(seqno),
-			SDE_EVTLOG_L32(seqno));
+			SDE_EVTLOG_L32(seqno), dma_fence_is_signaled(&temp_array->base));
 
 		params.indv.fence = &temp_array->base;
 	} else {
@@ -466,6 +562,7 @@ int sde_fence_register_hw_fences_wait(struct sde_hw_ctl *hw_ctl, struct dma_fenc
 		SDE_EVT32(ctl_id, num_fences, SDE_EVTLOG_H32(fences[0]->context),
 			SDE_EVTLOG_L32(fences[0]->context), SDE_EVTLOG_H32(fences[0]->seqno),
 			SDE_EVTLOG_L32(fences[0]->seqno), fences[0]->flags,
+			dma_fence_is_signaled(fences[0]),
 			tmp_array ? tmp_array->num_fences : SDE_EVTLOG_FUNC_CASE2);
 		params.indv.fence = fences[0];
 	}
@@ -616,10 +713,14 @@ int sde_fence_update_hw_fences_txq(struct sde_fence_context *ctx, bool vid_mode,
 	list_for_each_entry_safe(fc, next, &ctx->fence_list_head, fence_list) {
 		struct dma_fence *fence = &fc->base;
 
-		/* this is not hw-fence, or already processed */
+		/* this is not hw-fence, or already processed, or for later commits */
 		if (!test_bit(SYNX_HW_FENCE_FLAG_ENABLED_BIT, &fence->flags) ||
-				fc->txq_updated_fence)
+				fc->txq_updated_fence || fence->seqno > ctx->commit_count) {
+			SDE_DEBUG("skip fence ctx:%llu seq:%llu f:0x%lx commit_cnt:%d txq:%d\n",
+				fence->context, fence->seqno, fence->flags, ctx->commit_count,
+				fc->txq_updated_fence);
 			continue;
+		}
 
 		hw_ctl = fc->hwfence_out_ctl;
 		if (!hw_ctl) {
@@ -647,7 +748,9 @@ int sde_fence_update_hw_fences_txq(struct sde_fence_context *ctx, bool vid_mode,
 
 		/* update hw-fence tx queue */
 		SDE_EVT32(ctl_id, SDE_EVTLOG_H32(fc->hwfence_index),
-			SDE_EVTLOG_L32(fc->hwfence_index), *data->txq_tx_wm_va);
+			SDE_EVTLOG_L32(fc->hwfence_index), *data->txq_tx_wm_va,
+			SDE_EVTLOG_H32(fence->context), SDE_EVTLOG_L32(fence->context),
+			SDE_EVTLOG_H32(fence->seqno), SDE_EVTLOG_L32(fence->seqno));
 		ret = synx_signal(data->hw_fence_handle, fc->hwfence_index,
 			SYNX_STATE_SIGNALED_SUCCESS);
 		if (ret) {
@@ -737,8 +840,7 @@ static int _reset_hw_fence_timeline(struct sde_hw_ctl *hw_ctl)
 	return ret;
 }
 
-int sde_fence_update_input_hw_fence_signal(struct sde_hw_ctl *hw_ctl, u32 debugfs_hw_fence,
-		struct sde_hw_mdp *hw_mdp, bool disable, bool override)
+int sde_fence_update_input_fence_id(struct sde_hw_ctl *hw_ctl)
 {
 	struct sde_hw_fence_data *data;
 	u32 ipcc_signal_id;
@@ -746,6 +848,33 @@ int sde_fence_update_input_hw_fence_signal(struct sde_hw_ctl *hw_ctl, u32 debugf
 	int ctl_id;
 	u64 qtime;
 
+	if (!hw_ctl || !hw_ctl->ops.hw_fence_update_input_fence)
+		return -EINVAL;
+
+	ctl_id = hw_ctl->idx - CTL_0;
+	data = &hw_ctl->hwfence_data;
+	ipcc_signal_id = data->ipcc_in_signal;
+	ipcc_client_id = data->ipcc_in_client;
+
+	SDE_DEBUG("configure input signal:%d out client:%d ctl_id:%d\n", ipcc_signal_id,
+		ipcc_client_id, ctl_id);
+
+	/* configure dpu hw for the client/signal pair signaling input-fence */
+	hw_ctl->ops.hw_fence_update_input_fence(hw_ctl, ipcc_client_id,
+		ipcc_signal_id);
+
+	qtime = arch_timer_read_counter();
+	SDE_EVT32(ctl_id, ipcc_signal_id, ipcc_client_id, SDE_EVTLOG_H32(qtime),
+		SDE_EVTLOG_L32(qtime));
+
+	return 0;
+}
+
+int sde_fence_update_input_hw_fence_signal(struct sde_hw_ctl *hw_ctl, u32 debugfs_hw_fence,
+		struct sde_hw_mdp *hw_mdp, bool disable, bool override)
+{
+	if (!hw_mdp || !hw_ctl)
+		return -EINVAL;
 	/* we must support sw_override as well, so check both functions */
 	if (!hw_mdp || !hw_ctl || !hw_ctl->ops.hw_fence_update_input_fence ||
 			!hw_ctl->ops.hw_fence_trigger_sw_override) {
@@ -753,11 +882,9 @@ int sde_fence_update_input_hw_fence_signal(struct sde_hw_ctl *hw_ctl, u32 debugf
 		return -EINVAL;
 	}
 
-	ctl_id = hw_ctl->idx - CTL_0;
-	data = &hw_ctl->hwfence_data;
-
-	if (disable) {
-		hw_ctl->ops.hw_fence_ctrl(hw_ctl, false, false, 0, false, false);
+	if (disable && hw_ctl->ops.hw_fence_ctrl) {
+		hw_ctl->ops.hw_fence_ctrl(hw_ctl, false, false, 0,
+			false, false);
 		return -EPERM;
 	}
 	if (override) {
@@ -769,21 +896,10 @@ int sde_fence_update_input_hw_fence_signal(struct sde_hw_ctl *hw_ctl, u32 debugf
 			&& hw_mdp->ops.hw_fence_input_timestamp_ctrl)
 		hw_mdp->ops.hw_fence_input_timestamp_ctrl(hw_mdp, true, false);
 
-	ipcc_signal_id = data->ipcc_in_signal;
-	ipcc_client_id = data->ipcc_in_client;
-
-	SDE_DEBUG("configure input signal:%d out client:%d ctl_id:%d\n", ipcc_signal_id,
-		ipcc_client_id, ctl_id);
-
-	/* configure dpu hw for the client/signal pair signaling input-fence */
-	hw_ctl->ops.hw_fence_update_input_fence(hw_ctl, ipcc_client_id, ipcc_signal_id);
+	sde_fence_update_input_fence_id(hw_ctl);
 
 	/* Enable hw-fence for this ctrl-path */
 	hw_ctl->ops.hw_fence_ctrl(hw_ctl, true, true, 1, false, false);
-
-	qtime = arch_timer_read_counter();
-	SDE_EVT32(ctl_id, ipcc_signal_id, ipcc_client_id, SDE_EVTLOG_H32(qtime),
-		SDE_EVTLOG_L32(qtime));
 
 	return 0;
 }
@@ -831,7 +947,9 @@ void sde_sync_put(void *fence)
 
 void sde_fence_dump(struct dma_fence *fence)
 {
+	struct dma_fence_array *array = NULL;
 	char timeline_str[TIMELINE_VAL_LENGTH];
+	uint32_t i;
 
 	if (fence->ops->timeline_value_str)
 		fence->ops->timeline_value_str(fence, timeline_str, TIMELINE_VAL_LENGTH);
@@ -844,6 +962,15 @@ void sde_fence_dump(struct dma_fence *fence)
 		fence->ops->signaled ?
 		fence->ops->signaled(fence) : 0xffffffff,
 		dma_fence_get_status(fence), fence->flags);
+
+	/* dump child fences for any array fence */
+	if (dma_fence_is_array(fence)) {
+		array = container_of(fence, struct dma_fence_array, base);
+		SDE_ERROR("fence drv name:%s num_fences:%d\n", fence->ops->get_driver_name(fence),
+			array->num_fences);
+		for (i = 0; i < array->num_fences; i++)
+			sde_fence_dump(array->fences[i]);
+	}
 }
 
 static void sde_fence_dump_user_fds_info(struct dma_fence *base_fence)

@@ -3197,13 +3197,13 @@ static int _sde_kms_validate_vm_request(struct drm_atomic_state *state, struct s
 		global_active_crtc = crtc;
 	}
 
-	if (active_crtc) {
+	if (active_crtc && active_cstate) {
 		drm_for_each_encoder_mask(encoder, active_crtc->dev, active_cstate->encoder_mask)
 			crtc_encoder_cnt++;
 	}
 
 	for_each_new_connector_in_state(state, connector, new_connstate, i) {
-		int conn_mask = active_cstate->connector_mask;
+		int conn_mask = active_cstate ? active_cstate->connector_mask : 0;
 
 		if (drm_connector_mask(connector) & conn_mask) {
 			sde_conn = to_sde_connector(connector);
@@ -4759,7 +4759,7 @@ static int _sde_kms_mmu_init(struct sde_kms *sde_kms)
 			pdev = to_platform_device(sde_kms->dev->dev);
 			res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "ipcc_reg");
 			if (!res) {
-				SDE_DEBUG("failed to get resource ipcc_reg, cannot map ipcc\n");
+				SDE_INFO("failed to get resource ipcc_reg, cannot map ipcc\n");
 				sde_kms->catalog->hw_fence_rev = 0;
 			} else {
 				sde_kms->dpu_ipcc_addr = HW_FENCE_IPCC_PROTOCOLp_CLIENTc(res->start,
@@ -4770,8 +4770,10 @@ static int _sde_kms_mmu_init(struct sde_kms *sde_kms)
 				ret = _sde_kms_one2one_mem_map_ipcc_reg(sde_kms, resource_size(res),
 					sde_kms->dpu_ipcc_addr);
 				/* if mapping fails disable hw-fences */
-				if (ret)
+				if (ret) {
+					SDE_ERROR("Failed to map DPU IPCC register\n");
 					sde_kms->catalog->hw_fence_rev = 0;
+				}
 			}
 		}
 
@@ -4819,12 +4821,25 @@ static void sde_kms_init_rot_sid_hw(struct sde_kms *sde_kms)
 
 static void sde_kms_init_hw_fences(struct sde_kms *sde_kms)
 {
+	struct sde_rm_hw_iter rm_iter;
+
 	if (!sde_kms || !sde_kms->hw_mdp)
 		return;
 
 	if (sde_kms->hw_mdp->ops.setup_hw_fences)
-		sde_kms->hw_mdp->ops.setup_hw_fences(sde_kms->hw_mdp,
-			sde_kms->catalog->ipcc_protocol_id, sde_kms->dpu_ipcc_addr);
+		sde_kms->hw_mdp->ops.setup_hw_fences(
+			sde_kms->hw_mdp, sde_kms->catalog->ipcc_protocol_id,
+			sde_kms->dpu_ipcc_addr);
+
+	/* set input_fence_id for all ctl paths to avoid reset value matching with signal_id = 0 */
+	if (sde_kms->catalog->hw_fence_rev) {
+		sde_rm_init_hw_iter(&rm_iter, 0, SDE_HW_BLK_CTL);
+		while (sde_rm_get_hw(&sde_kms->rm, &rm_iter)) {
+			struct sde_hw_ctl *ctl = to_sde_hw_ctl(rm_iter.hw);
+
+			sde_fence_update_input_fence_id(ctl);
+		}
+	}
 }
 
 static void sde_kms_init_shared_hw(struct sde_kms *sde_kms)
