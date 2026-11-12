@@ -444,6 +444,7 @@ struct sde_encoder_virt {
 
 #if IS_ENABLED(CONFIG_DRM_MSM_HYP)
 	struct drm_atomic_state *old_state;
+	u32 hyp_power_off_result;
 #endif
 };
 
@@ -878,6 +879,34 @@ static inline u32 sde_encoder_get_dfps_maxfps(struct drm_encoder *drm_enc)
  * @drm_enc:	Pointer to drm encoder structure
  */
 void sde_encoder_virt_reset(struct drm_encoder *drm_enc);
+
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+/**
+ * enum sde_hyp_power_off_result - physical result of an HYP scanout OFF
+ * @SDE_HYP_POWER_OFF_UNKNOWN_OR_LEGACY: Physical state is unknown, including
+ * responses from a legacy backend.
+ * @SDE_HYP_POWER_OFF_LOGICAL_OFF_PHYSICAL_ON: This logical display is off while
+ * a shared physical output remains on.
+ * @SDE_HYP_POWER_OFF_PHYSICAL_OFF_REQUESTED: Physical power-off is requested
+ * or transitional, but hardware fetch stop is not confirmed.
+ * @SDE_HYP_POWER_OFF_PHYSICAL_QUIESCED: The backend reports the committed
+ * physical server-port mode as OFF.
+ *
+ * This enum mirrors &enum virtio_gpu_power_off_result. Only
+ * SDE_HYP_POWER_OFF_PHYSICAL_QUIESCED skips the post-disable VSync wait; the
+ * other values retain the bounded wait for buffer-lifetime safety.
+ */
+enum sde_hyp_power_off_result {
+	SDE_HYP_POWER_OFF_UNKNOWN_OR_LEGACY = 0,
+	SDE_HYP_POWER_OFF_LOGICAL_OFF_PHYSICAL_ON = 1,
+	SDE_HYP_POWER_OFF_PHYSICAL_OFF_REQUESTED = 2,
+	SDE_HYP_POWER_OFF_PHYSICAL_QUIESCED = 3,
+};
+
+void sde_encoder_set_hyp_power_off_result(struct drm_encoder *drm_enc,
+		u32 result);
+u32 sde_encoder_get_hyp_power_off_result(struct drm_encoder *drm_enc);
+#endif
 
 /**
  * sde_encoder_calc_last_vsync_timestamp - read last HW vsync timestamp counter

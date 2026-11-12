@@ -271,11 +271,35 @@ struct virtio_gpu_set_scanout_properties {
 	__le32 padding;
 };
 
+/**
+ * enum virtio_gpu_power_off_result - backend result for a scanout OFF request
+ * @VIRTIO_GPU_POWER_OFF_UNKNOWN_OR_LEGACY: No authoritative physical state is
+ * known. This includes a non-OFF request, a failed physical-state query, or a
+ * legacy backend returning zero in the former padding field.
+ * @VIRTIO_GPU_POWER_OFF_LOGICAL_OFF_PHYSICAL_ON: The requesting GVM scanout is
+ * logically off, but the shared physical output remains on for another client.
+ * @VIRTIO_GPU_POWER_OFF_PHYSICAL_OFF_REQUESTED: The physical port is in an
+ * off-like transitional state, such as SUSPEND or PRE_DISABLE, but fetch stop
+ * has not been confirmed.
+ * @VIRTIO_GPU_POWER_OFF_PHYSICAL_QUIESCED: After the port commit, the backend
+ * observed the committed physical server-port mode as OFF. This classification
+ * does not come from a separate DPU idle-register read.
+ *
+ * Only PHYSICAL_QUIESCED allows the frontend to skip its post-disable VSync
+ * wait. All other results use the bounded wait path.
+ */
+enum virtio_gpu_power_off_result {
+	VIRTIO_GPU_POWER_OFF_UNKNOWN_OR_LEGACY = 0,
+	VIRTIO_GPU_POWER_OFF_LOGICAL_OFF_PHYSICAL_ON = 1,
+	VIRTIO_GPU_POWER_OFF_PHYSICAL_OFF_REQUESTED = 2,
+	VIRTIO_GPU_POWER_OFF_PHYSICAL_QUIESCED = 3,
+};
+
 struct virtio_gpu_resp_scanout_properties {
 	struct virtio_gpu_ctrl_hdr hdr;
 	__le32 scanout_id;
 	__le32 error_code;
-	__le32 padding;
+	__le32 power_off_result;
 };
 
 struct virtio_gpu_set_plane {

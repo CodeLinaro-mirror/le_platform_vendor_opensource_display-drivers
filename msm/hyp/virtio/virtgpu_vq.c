@@ -474,7 +474,8 @@ int virtio_gpu_cmd_set_scanout_properties(struct virtio_kms *kms,
 		uint32_t rotation,
 		struct virtio_gpu_rect dest_rect,
 		uint32_t color_space,
-		bool avr_trigger)
+		bool avr_trigger,
+		uint32_t *power_off_result)
 {
 	struct virtio_gpu_set_scanout_properties *req =
 		kzalloc(sizeof(struct virtio_gpu_set_scanout_properties), GFP_KERNEL);
@@ -484,6 +485,9 @@ int virtio_gpu_cmd_set_scanout_properties(struct virtio_kms *kms,
 	int32_t hab_socket = kms->channel[client_id].hab_socket[CHANNEL_CMD];
 	int rc = 0;
 	uint32_t error_code = 0;
+
+	if (power_off_result)
+		*power_off_result = VIRTIO_GPU_POWER_OFF_UNKNOWN_OR_LEGACY;
 
 	if (!req || !resp) {
 		VIRTGPU_VQ_ERR("memory alloc failed req %p resp %p\n", req, resp);
@@ -527,6 +531,8 @@ int virtio_gpu_cmd_set_scanout_properties(struct virtio_kms *kms,
 		VIRTGPU_VQ_ERR("SET_SCANOUT_PROPERTIES failed scanout %d error %d\n",
 				scanout,
 				error_code);
+	} else if (power_off_result) {
+		*power_off_result = le32_to_cpu(resp->power_off_result);
 	}
 error:
 	if (req)

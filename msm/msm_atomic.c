@@ -318,8 +318,17 @@ static void msm_atomic_wait_for_commit_done(
 	int i;
 
 	for_each_new_crtc_in_state(old_state, crtc, new_crtc_state, i) {
-		if (!new_crtc_state->active)
+		if (!new_crtc_state->active) {
+#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
+			/*
+			 * A HYP client can detach from a shared physical display while
+			 * another client keeps the timing engine running. Preserve the
+			 * encoder state until wait_for_crtc_commit_done() completes.
+			 */
+#else
 			continue;
+#endif
+		}
 
 		kms->funcs->wait_for_crtc_commit_done(kms, crtc);
 	}
