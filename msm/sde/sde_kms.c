@@ -5929,6 +5929,7 @@ static int sde_kms_hw_init(struct msm_kms *kms)
 	/* No hardware IRQ mapped to guest VM; initialize mask for cpu0 PM QoS voting */
 	cpumask_clear(&sde_kms->irq_cpu_mask);
 	cpumask_set_cpu(0, &sde_kms->irq_cpu_mask);
+	cpumask_set_cpu(6, &sde_kms->irq_cpu_mask);
 #else
 	irq_num = platform_get_irq(to_platform_device(sde_kms->dev->dev), 0);
 	SDE_DEBUG("Registering for notification of irq_num: %d\n", irq_num);
