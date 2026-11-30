@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  * Copyright (c) 2018-2021, The Linux Foundation. All rights reserved.
  * Copyright (C) 2013 Red Hat
  * Author: Rob Clark <robdclark@gmail.com>
@@ -169,12 +169,12 @@ struct drm_gem_object *msm_gem_prime_import(struct drm_device *dev,
 	struct msm_drm_private *priv;
 	struct msm_kms *kms;
 	struct msm_gem_prime_vmid_flags vmid_flags = {0};
-#if IS_ENABLED(CONFIG_DRM_MSM_HYP)
-	/* Hypervisor platform doesn't support delayed unmap yet */
-	bool lazy_unmap = false;
-#else
+	/*
+	 * Reuse compatible dma-buf mappings on the same SDE context bank.
+	 * This prevents repeated PRIME imports from consuming another GVM IOVA
+	 * range for the same dma-buf.
+	 */
 	bool lazy_unmap = true;
-#endif
 	int ret;
 	unsigned long dma_map_attrs = 0;
 
